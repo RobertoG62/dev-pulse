@@ -11,9 +11,10 @@ export interface CryptoWidgetElements {
 export function createCryptoWidget(
   grid: contrib.grid,
   row: number,
-  col: number
+  col: number,
+  colSpan: number = 6
 ): CryptoWidgetElements {
-  const box = grid.set(row, col, 2, 6, blessed.box, {
+  const box = grid.set(row, col, 2, colSpan, blessed.box, {
     label: ' Crypto Pulse ',
     tags: true,
     border: {

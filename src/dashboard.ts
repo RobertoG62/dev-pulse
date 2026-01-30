@@ -3,6 +3,7 @@ import * as contrib from 'blessed-contrib';
 import { createSystemMonitor, SystemMonitorWidgets } from './components/systemMonitor';
 import { createQuoteWidget, QuoteWidgetElements } from './components/quoteWidget';
 import { createCryptoWidget, CryptoWidgetElements } from './components/cryptoWidget';
+import { createWeatherWidget, WeatherWidgetElements } from './components/weatherWidget';
 import { createTaskManager, createAddTaskPrompt, TaskManagerElements } from './components/taskManager';
 
 export interface Dashboard {
@@ -10,6 +11,7 @@ export interface Dashboard {
   systemMonitor: SystemMonitorWidgets;
   quoteWidget: QuoteWidgetElements;
   cryptoWidget: CryptoWidgetElements;
+  weatherWidget: WeatherWidgetElements;
   taskManager: TaskManagerElements;
   cleanup: () => void;
 }
@@ -45,15 +47,18 @@ export function createDashboard(): Dashboard {
   // Quote Widget (row 3-4)
   const quoteWidget = createQuoteWidget(grid, 3, 0);
 
-  // Crypto Widget (row 5-6)
-  const cryptoWidget = createCryptoWidget(grid, 5, 0);
+  // Crypto Widget (row 5-6, left half)
+  const cryptoWidget = createCryptoWidget(grid, 5, 0, 3);
+
+  // Weather Widget (row 5-6, right half)
+  const weatherWidget = createWeatherWidget(grid, 5, 3, 3);
 
   // Task Manager (row 7-10)
   const taskManager = createTaskManager(grid, 7, 0, screen);
 
   // Help bar (row 11)
   const helpBar = grid.set(11, 0, 1, 6, blessed.box, {
-    content: '{center}{gray-fg}[q]uit [a]dd [d]el [Enter]toggle [r]quote [c]rypto [Tab]focus{/gray-fg}{/center}',
+    content: '{center}{gray-fg}[q]uit [a]dd [d]el [r]quote [c]rypto [w]eather{/gray-fg}{/center}',
     tags: true,
     style: {
       fg: 'gray'
@@ -92,6 +97,10 @@ export function createDashboard(): Dashboard {
     cryptoWidget.refresh();
   });
 
+  screen.key(['w'], () => {
+    weatherWidget.refresh();
+  });
+
   screen.key(['tab'], () => {
     taskManager.list.focus();
   });
@@ -110,6 +119,7 @@ export function createDashboard(): Dashboard {
   function cleanup() {
     clearInterval(systemMonitor.updateInterval);
     clearInterval(cryptoWidget.updateInterval);
+    clearInterval(weatherWidget.updateInterval);
   }
 
   return {
@@ -117,6 +127,7 @@ export function createDashboard(): Dashboard {
     systemMonitor,
     quoteWidget,
     cryptoWidget,
+    weatherWidget,
     taskManager,
     cleanup
   };

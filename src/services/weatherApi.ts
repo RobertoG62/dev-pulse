@@ -37,32 +37,54 @@ function getWeatherIcon(condition: string): string {
   return '🌡';
 }
 
+const FALLBACK_LOCATION = 'Eilat';
+
+async function fetchWeatherForLocation(location: string): Promise<WeatherData> {
+  const response = await axios.get(`https://wttr.in/${encodeURIComponent(location)}?format=j1`, {
+    timeout: 15000,
+    headers: {
+      'User-Agent': 'curl/7.68.0',
+      'Accept': 'application/json'
+    }
+  });
+
+  const data = response.data;
+
+  if (!data || !data.current_condition || !data.current_condition[0]) {
+    throw new Error('Invalid response format');
+  }
+
+  const current = data.current_condition[0];
+  const area = data.nearest_area?.[0];
+
+  const condition = current.weatherDesc?.[0]?.value || 'Unknown';
+
+  return {
+    location: area?.areaName?.[0]?.value || location,
+    temperature: parseInt(current.temp_C, 10) || 0,
+    feelsLike: parseInt(current.FeelsLikeC, 10) || 0,
+    condition: condition,
+    humidity: parseInt(current.humidity, 10) || 0,
+    windSpeed: parseInt(current.windspeedKmph, 10) || 0,
+    icon: getWeatherIcon(condition)
+  };
+}
+
 export async function fetchWeather(location?: string): Promise<WeatherData> {
+  // If a specific location is provided, use it
+  if (location) {
+    return fetchWeatherForLocation(location);
+  }
+
+  // Try auto-detection first, fallback to default city
   try {
-    // wttr.in auto-detects location if not specified
-    const loc = location || '';
-    const response = await axios.get(`https://wttr.in/${loc}?format=j1`, {
-      timeout: 10000,
-      headers: {
-        'User-Agent': 'dev-pulse-dashboard'
-      }
-    });
-
-    const current = response.data.current_condition[0];
-    const area = response.data.nearest_area[0];
-
-    const condition = current.weatherDesc[0].value;
-
-    return {
-      location: area.areaName[0].value,
-      temperature: parseInt(current.temp_C, 10),
-      feelsLike: parseInt(current.FeelsLikeC, 10),
-      condition: condition,
-      humidity: parseInt(current.humidity, 10),
-      windSpeed: parseInt(current.windspeedKmph, 10),
-      icon: getWeatherIcon(condition)
-    };
+    return await fetchWeatherForLocation('');
   } catch (error) {
-    throw new Error('Failed to fetch weather data');
+    // Auto-location failed, try fallback city
+    try {
+      return await fetchWeatherForLocation(FALLBACK_LOCATION);
+    } catch (fallbackError) {
+      throw new Error('Failed to fetch weather data');
+    }
   }
 }

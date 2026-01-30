@@ -54,14 +54,14 @@ export function createWeatherWidget(
 
       box.setContent(content);
     } catch (error) {
-      box.setContent('{center}{red-fg}Weather unavailable{/red-fg}{/center}');
+      box.setContent('{center}{yellow-fg}Weather unavailable\nPress [w] to retry{/yellow-fg}{/center}');
     }
 
     (box.screen as blessed.Widgets.Screen).render();
   }
 
-  // Initial load
-  refresh();
+  // Initial load with small delay to ensure screen is ready
+  setTimeout(refresh, 500);
 
   // Update every 10 minutes
   const updateInterval = setInterval(refresh, 600000);

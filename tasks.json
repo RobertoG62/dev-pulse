@@ -1,0 +1,17 @@
+[
+  {
+    "id": "1",
+    "text": "Welcome to Dev-Pulse!",
+    "completed": false
+  },
+  {
+    "id": "2",
+    "text": "Press 'a' to add a new task",
+    "completed": false
+  },
+  {
+    "id": "3",
+    "text": "Press 'd' to delete a task",
+    "completed": true
+  }
+]
